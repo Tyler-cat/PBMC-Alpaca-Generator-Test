@@ -166,12 +166,28 @@ def process_job(job_id):
     max_concurrent = options.get('max_concurrent', 5)
     strict_lang_mode = bool(options.get('strict_lang_mode', True))
 
+    # Normalize language codes early to ensure backend consistency
+    def normalize_lang_code(lang: str) -> str:
+        """Normalize various language inputs to standard codes."""
+        if not lang:
+            return 'en'
+        lang = str(lang).lower()
+        if lang.startswith('zh'):
+            return 'zh'
+        if lang.startswith('en'):
+            return 'en'
+        if lang.startswith('bi'):
+            return 'bi'
+        return 'en'
+
+    question_lang = normalize_lang_code(question_lang)
+    think_lang = normalize_lang_code(think_lang)
+    output_lang = normalize_lang_code(output_lang)
+
     # 严格语言模式：统一三项语言
     if strict_lang_mode:
         base_lang = (question_lang or 'en')
-        question_lang = base_lang
-        think_lang = base_lang
-        output_lang = base_lang
+        question_lang = think_lang = output_lang = base_lang
     
     # 验证问题数量范围
     try:

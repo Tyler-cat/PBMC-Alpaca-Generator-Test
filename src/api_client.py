@@ -288,6 +288,12 @@ class BaseAPIClient(ABC):
                                             payload["max_tokens"] = min(original_max_tokens * 1.5, 12000)
                                             logger.info(f"🔧 检测到截断，增加max_tokens: {original_max_tokens} -> {payload['max_tokens']}")
                                             continue  # 重试
+                                    # 检查内容是否为空或过短导致质量问题
+                                    content = data["choices"][0].get("message", {}).get("content", "")
+                                    if not content or len(content.strip()) < 5:
+                                        logger.warning(f"⚠️ {operation} 返回内容过短，可能是API错误 [线程:{thread_name}]")
+                                        if attempt < max_retries:
+                                            continue  # 重试以避免低质量输出
                                 
                                 logger.debug(f"✅ {operation} 成功 [线程:{thread_name}] - 状态码: {response.status}")
                                 return data
