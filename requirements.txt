@@ -1,0 +1,9 @@
+aiohttp>=3.9.0
+python-dotenv==1.0.0
+pydantic==2.5.2
+loguru==0.7.2
+tenacity==8.2.3
+rich==13.7.0
+click==8.1.7
+psutil==5.9.6
+aiofiles==23.1.0

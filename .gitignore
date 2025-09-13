@@ -1,0 +1,128 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+venv/
+venv_*/
+.env
+.venv
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+logs/
+*.log.*
+
+# Data directories (may contain sensitive research data)
+papers/
+questions/
+TRANING_DATA/
+web_temp/
+web_output/
+output/
+generated_questions/
+
+# Environment files (contain API keys)
+.env
+.env.local
+.env.production
+.env.staging
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+*.tmp
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Coverage reports
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+
+# Flask
+instance/
+.webassets-cache
+
+# Temporary files
+temp/
+tmp/
+*.tmp
+*.temp
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Model files (potentially large)
+*.model
+*.pkl
+*.joblib
+
+# Large data files
+*.csv
+*.json
+*.jsonl
+# Exception: keep example/template files
+!*example*.jsonl
+!*template*.jsonl
+!*sample*.jsonl
+
+# Node.js (if any frontend dependencies)
+node_modules/
+npm-debug.log*
+
+# Archives
+*.zip
+*.tar.gz
+*.rar
+
+# Backup files
+*.bak
+*.backup
+*~
+
+# Embedded repositories or submodules that should be handled separately
+research_weknora/
+
+# Windows specific
+desktop.ini

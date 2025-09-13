@@ -1,0 +1,518 @@
+{% extends "base.html" %}
+
+{% block title %}<span data-i18n="tasks">任务管理</span> - <span data-i18n="app-title">PBMC医学论文训练数据生成器</span>{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h1 class="fw-bold">
+                <i class="fas fa-tasks text-primary me-3"></i>
+                <span data-i18n="tasks">任务管理</span>
+            </h1>
+            <p class="text-muted mb-0" data-i18n="tasks-description">查看和管理所有处理任务</p>
+        </div>
+        <div>
+            <a href="{{ url_for('upload_file') }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-plus me-2"></i><span data-i18n="new-task">新建任务</span>
+            </a>
+        </div>
+    </div>
+    
+    <!-- Status Filter -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="btn btn-outline-primary active" data-filter="all">
+                            <i class="fas fa-list me-1"></i><span data-i18n="all">全部</span> <span class="badge bg-primary ms-1">{{ jobs|length }}</span>
+                        </button>
+                        <button class="btn btn-outline-warning" data-filter="processing">
+                            <i class="fas fa-spinner me-1"></i><span data-i18n="processing">处理中</span>
+                        </button>
+                        <button class="btn btn-outline-success" data-filter="completed">
+                            <i class="fas fa-check me-1"></i><span data-i18n="completed">已完成</span>
+                        </button>
+                        <button class="btn btn-outline-danger" data-filter="failed">
+                            <i class="fas fa-times me-1"></i><span data-i18n="failed">失败</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Jobs List -->
+    <div class="row" id="jobsList">
+        {% if jobs %}
+            {% for job in jobs %}
+            <div class="col-12 mb-4 job-card" data-status="{{ job.status }}" data-job-id="{{ job.id }}">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center">
+                            <h5 class="card-title mb-0 me-3">
+                                <i class="fas fa-folder text-primary me-2"></i>
+                                <span data-i18n="task">任务</span> {{ job.id[:8] }}
+                            </h5>
+                            <span class="badge bg-{{ 'success' if job.status == 'completed' else 'warning' if job.status == 'processing' else 'danger' if job.status == 'failed' else 'secondary' }}">
+                                {{ job.status.title() }}
+                            </span>
+                        </div>
+                        <div class="text-muted small">
+                            <i class="fas fa-clock me-1"></i>
+                            {{ job.created_at.split('T')[0] }} {{ job.created_at.split('T')[1].split('.')[0] }}
+                        </div>
+                    </div>
+                    
+                    <div class="card-body">
+                        <!-- Files Info -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <h6 class="fw-semibold text-muted mb-2">
+                                    <i class="fas fa-file-alt me-1"></i><span data-i18n="file-info">文件信息</span>
+                                </h6>
+                                <div class="file-list-compact">
+                                    {% for file in job.files[:3] %}
+                                    <div class="d-flex align-items-center mb-1">
+                                        <i class="fas fa-file text-primary me-2" style="width: 16px;"></i>
+                                        <span class="text-truncate">{{ file.filename }}</span>
+                                        <small class="text-muted ms-auto">{{ "%.2f"|format(file.size/1024/1024) }}MB</small>
+                                    </div>
+                                    {% endfor %}
+                                    {% if job.files|length > 3 %}
+                                    <div class="text-muted small"><span data-i18n="more-files">还有</span> {{ job.files|length - 3 }} <span data-i18n="more-files-suffix">个文件...</span></div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <h6 class="fw-semibold text-muted mb-2">
+                                    <i class="fas fa-info-circle me-1"></i><span data-i18n="process-status">处理状态</span>
+                                </h6>
+                                
+                                {% if job.status == 'processing' %}
+                                <div class="progress mb-2" style="height: 6px;">
+                                    <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                         role="progressbar" style="width: {{ job.progress }}%"></div>
+                                </div>
+                                <div class="d-flex justify-content-between small text-muted">
+                                    <span>{{ job.progress }}% <span data-i18n="completed-percent">完成</span></span>
+                                    <span id="job-status-{{ job.id }}" data-i18n="processing">处理中...</span>
+                                </div>
+                                {% elif job.status == 'completed' %}
+                                <div class="text-success">
+                                    <i class="fas fa-check-circle me-1"></i>
+                                    <span data-i18n="process-completed">处理完成</span>
+                                </div>
+                                {% elif job.status == 'failed' %}
+                                <div class="text-danger">
+                                    <i class="fas fa-exclamation-circle me-1"></i>
+                                    <span data-i18n="process-failed">处理失败</span>
+                                    {% if job.error %}
+                                    <br><small>{{ job.error[:100] }}{% if job.error|length > 100 %}...{% endif %}</small>
+                                    {% endif %}
+                                </div>
+                                {% else %}
+                                <div class="text-muted">
+                                    <i class="fas fa-clock me-1"></i>
+                                    {{ job.status.replace('_', ' ').title() }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Actions -->
+                        <div class="d-flex flex-wrap gap-2 justify-content-end">
+                            {% if job.status == 'completed' and job.results %}
+                            <!-- Download buttons -->
+                            <a href="{{ url_for('download_file', job_id=job.id, file_type='alpaca') }}" 
+                               class="btn btn-sm btn-success">
+                                <i class="fas fa-download me-1"></i><span data-i18n="alpaca-data">Alpaca数据</span>
+                            </a>
+                            <a href="{{ url_for('download_file', job_id=job.id, file_type='summary') }}" 
+                               class="btn btn-sm btn-info">
+                                <i class="fas fa-chart-bar me-1"></i><span data-i18n="process-report">处理报告</span>
+                            </a>
+                            {% if job.results and job.results.error_file %}
+                            <a href="{{ url_for('download_file', job_id=job.id, file_type='errors') }}" 
+                               class="btn btn-sm btn-warning">
+                                <i class="fas fa-exclamation-triangle me-1"></i><span data-i18n="error-report">错误报告</span>
+                            </a>
+                            {% endif %}
+                            {% endif %}
+                            
+                            <button class="btn btn-sm btn-outline-primary" onclick="viewJobDetails('{{ job.id }}')">
+                                <i class="fas fa-eye me-1"></i><span data-i18n="details">详情</span>
+                            </button>
+                            
+                            {% if job.status in ['failed', 'completed'] %}
+                            <button class="btn btn-sm btn-outline-danger" onclick="deleteJob('{{ job.id }}')">
+                                <i class="fas fa-trash me-1"></i><span data-i18n="delete">删除</span>
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+        <div class="col-12">
+            <div class="text-center py-5">
+                <i class="fas fa-inbox text-muted" style="font-size: 4rem; opacity: 0.3;"></i>
+                <h4 class="text-muted mt-3" data-i18n="no-tasks">暂无任务</h4>
+                <p class="text-muted">
+                    <a href="{{ url_for('upload_file') }}" class="btn btn-primary mt-3">
+                        <i class="fas fa-plus me-2"></i><span data-i18n="create-first-task">创建第一个任务</span>
+                    </a>
+                </p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Job Details Modal -->
+<div class="modal fade" id="jobDetailsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" data-i18n="task-details">任务详情</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="jobDetailsContent">
+                    <div class="text-center py-3">
+                        <i class="fas fa-spinner fa-spin"></i> <span data-i18n="loading">加载中...</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-i18n="close">关闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Job management functionality
+class JobManager {
+    constructor() {
+        this.setupSocketIO();
+        this.bindEvents();
+    }
+    
+    setupSocketIO() {
+        this.socket = io();
+        this.socket.on('progress', (data) => this.updateJobProgress(data));
+    }
+    
+    bindEvents() {
+        // Filter buttons
+        document.querySelectorAll('[data-filter]').forEach(btn => {
+            btn.addEventListener('click', (e) => this.filterJobs(e.target.dataset.filter));
+        });
+        
+        // Auto refresh every 30 seconds
+        setInterval(() => this.refreshJobList(), 30000);
+    }
+    
+    filterJobs(status) {
+        // Update active button
+        document.querySelectorAll('[data-filter]').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        document.querySelector(`[data-filter="${status}"]`).classList.add('active');
+        
+        // Filter job cards
+        const jobCards = document.querySelectorAll('.job-card');
+        jobCards.forEach(card => {
+            if (status === 'all') {
+                card.style.display = 'block';
+            } else {
+                const cardStatus = card.dataset.status;
+                if (
+                    (status === 'processing' && ['processing', 'generating', 'converting'].includes(cardStatus)) ||
+                    (status === 'completed' && cardStatus === 'completed') ||
+                    (status === 'failed' && cardStatus === 'failed')
+                ) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            }
+        });
+    }
+    
+    updateJobProgress(data) {
+        const statusElement = document.getElementById(`job-status-${data.job_id}`);
+        if (statusElement) {
+            statusElement.textContent = data.message;
+            
+            // Update progress bar if exists
+            const jobCard = document.querySelector(`.job-card[data-job-id="${data.job_id}"]`);
+            if (jobCard && jobCard.querySelector('.progress-bar')) {
+                const progressBar = jobCard.querySelector('.progress-bar');
+                progressBar.style.width = data.progress + '%';
+                
+                const progressText = jobCard.querySelector('.progress + .d-flex .small');
+                if (progressText) {
+                    progressText.innerHTML = `<span>${data.progress}% ${window.i18n?.t('completed-percent', '完成')}</span>`;
+                }
+            }
+            
+            // If completed or failed, refresh the page after a delay
+            if (data.stage === 'completed' || data.stage === 'failed') {
+                setTimeout(() => window.location.reload(), 3000);
+            }
+        }
+    }
+    
+    async refreshJobList() {
+        try {
+            const response = await fetch('/jobs');
+            if (response.ok) {
+                // Only reload if there are significant changes
+                // This is a simplified approach - in production you'd want more sophisticated updates
+                console.log('Job list refreshed');
+            }
+        } catch (error) {
+            console.error('Failed to refresh job list:', error);
+        }
+    }
+}
+
+// Global functions for button actions
+async function viewJobDetails(jobId) {
+    const modal = new bootstrap.Modal(document.getElementById('jobDetailsModal'));
+    const content = document.getElementById('jobDetailsContent');
+    
+    content.innerHTML = '<div class="text-center py-3"><i class="fas fa-spinner fa-spin"></i> ' + (window.i18n?.t('loading', '加载中...')) + '</div>';
+    modal.show();
+    
+    try {
+        const response = await fetch(`/jobs/${jobId}`);
+        const job = await response.json();
+        
+        if (response.ok) {
+            content.innerHTML = `
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="fw-bold">${window.i18n?.t('basic-info', '基本信息')}</h6>
+                        <table class="table table-sm">
+                            <tr><td>${window.i18n?.t('task-id', '任务ID')}:</td><td><code>${job.id}</code></td></tr>
+                            <tr><td>${window.i18n?.t('status', '状态')}:</td><td><span class="badge bg-primary">${job.status}</span></td></tr>
+                            <tr><td>${window.i18n?.t('created-time', '创建时间')}:</td><td>${job.created_at}</td></tr>
+                            <tr><td>${window.i18n?.t('progress', '进度')}:</td><td>${job.progress}%</td></tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="fw-bold">${window.i18n?.t('file-list', '文件列表')}</h6>
+                        <div class="list-group list-group-flush">
+                            ${job.files.map(file => `
+                                <div class="list-group-item px-0">
+                                    <div class="d-flex justify-content-between">
+                                        <span>${file.filename}</span>
+                                        <small class="text-muted">${(file.size/1024/1024).toFixed(2)}MB</small>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+                
+                ${job.results ? `
+                    <hr>
+                    <h6 class="fw-bold">${window.i18n?.t('processing-results', '处理结果')}</h6>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex gap-2 flex-wrap">
+                                <a href="/download/${job.id}/alpaca" class="btn btn-sm btn-success">
+                                    <i class="fas fa-download me-1"></i>${window.i18n?.t('download-alpaca', '下载合并Alpaca数据')}
+                                </a>
+                                <a href="/download/${job.id}/summary" class="btn btn-sm btn-info">
+                                    <i class="fas fa-chart-bar me-1"></i>${window.i18n?.t('download-report', '下载处理报告')}
+                                </a>
+                                ${job.results.error_file ? `
+                                <a href="/download/${job.id}/errors" class="btn btn-sm btn-warning">
+                                    <i class="fas fa-exclamation-triangle me-1"></i>${window.i18n?.t('error-report', '错误报告')}
+                                </a>` : ''}
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            ${Array.isArray(job.results.alpaca_files) && job.results.alpaca_files.length > 0 ? `
+                            <div class="card">
+                                <div class="card-header py-2">
+                                    <strong><i class="fas fa-file-alt me-1"></i>${window.i18n?.t('single-file-downloads', '单文件下载')}</strong>
+                                </div>
+                                <ul class="list-group list-group-flush">
+                                    ${job.results.alpaca_files.map((p, idx) => {
+                                        const name = (p || '').split(/[\\/]/).pop();
+                                        const isMerged = name && name.includes('_merged_');
+                                        const label = isMerged ? `${name} <span class="badge bg-success ms-2">${window.i18n?.t('recommended', '推荐')}</span>` : name;
+                                        return `
+                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                            <span class="text-truncate" title="${name}">${idx === 0 && isMerged ? '<i class=\'fas fa-layer-group text-success me-1\'></i>' : '<i class=\'fas fa-file text-primary me-1\'></i>'}${label}</span>
+                                            <a class="btn btn-sm btn-outline-secondary" href="/download/${job.id}/alpaca/${idx}">
+                                                <i class="fas fa-download me-1"></i>${window.i18n?.t('download', '下载')}
+                                            </a>
+                                        </li>`;
+                                    }).join('')}
+                                </ul>
+                            </div>` : ''}
+                        </div>
+                    </div>
+                ` : ''}
+                
+                ${job.error ? `
+                    <hr>
+                    <h6 class="fw-bold text-danger">${window.i18n?.t('error-info', '错误信息')}</h6>
+                    <div class="alert alert-danger">
+                        <pre style="white-space: pre-wrap; margin: 0;">${job.error}</pre>
+                    </div>
+                ` : ''}
+            `;
+        } else {
+            content.innerHTML = `<div class="alert alert-danger">${window.i18n?.t('load-failed', '加载失败')}: ${job.error}</div>`;
+        }
+    } catch (error) {
+        content.innerHTML = `<div class="alert alert-danger">${window.i18n?.t('load-failed', '加载失败')}: ${error.message}</div>`;
+    }
+}
+
+async function deleteJob(jobId) {
+    if (!confirm(window.i18n?.t('delete-confirm', '确定要删除这个任务吗？此操作无法撤销。'))) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/jobs/${jobId}`, { method: 'DELETE' });
+        if (response.ok) {
+            // Remove the job card from the page
+            const jobCard = document.querySelector(`[onclick*="${jobId}"]`).closest('.job-card');
+            if (jobCard) {
+                jobCard.remove();
+            }
+            showToast(window.i18n?.t('task-deleted', '任务已删除'), 'success');
+        } else {
+            showToast(window.i18n?.t('delete-failed', '删除失败'), 'error');
+        }
+    } catch (error) {
+        showToast((window.i18n?.t('delete-failed', '删除失败')) + ': ' + error.message, 'error');
+    }
+}
+
+function showToast(message, type = 'info') {
+    // Reuse the toast from base template
+    const toast = document.getElementById('mainToast');
+    const toastBody = toast.querySelector('.toast-body');
+    toastBody.textContent = message;
+    
+    const bsToast = new bootstrap.Toast(toast);
+    bsToast.show();
+}
+
+// Initialize job manager when page loads
+let jobManager;
+document.addEventListener('DOMContentLoaded', function() {
+    jobManager = new JobManager();
+    
+    // Check if we should highlight a completed job
+    const urlParams = new URLSearchParams(window.location.search);
+    const completedJobId = urlParams.get('completed');
+    if (completedJobId) {
+        showToast(window.i18n?.t('task-completed', '任务处理完成！'), 'success');
+        // Highlight the completed job
+        const jobCard = document.querySelector(`[onclick*="${completedJobId}"]`).closest('.job-card');
+        if (jobCard) {
+            jobCard.classList.add('border-success');
+        }
+    }
+});
+</script>
+
+<style>
+.job-card {
+    transition: transform 0.2s ease;
+}
+
+.job-card:hover {
+    transform: translateY(-2px);
+}
+
+.file-list-compact {
+    max-height: 150px;
+    overflow-y: auto;
+}
+
+.badge {
+    font-size: 0.75em;
+}
+
+.progress {
+    background-color: rgba(0,0,0,.1);
+}
+
+.btn-sm {
+    font-size: 0.8rem;
+}
+
+.card-header {
+    background: rgba(var(--bs-primary-rgb), 0.05);
+    border-bottom: 1px solid rgba(var(--bs-primary-rgb), 0.1);
+}
+
+/* 修复新建任务按钮颜色对比度 */
+.btn-primary {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.btn-primary:hover {
+    background-color: #0b5ed7;
+    border-color: #0a58ca;
+    color: #ffffff;
+}
+
+.btn-primary:focus,
+.btn-primary.focus {
+    background-color: #0b5ed7;
+    border-color: #0a58ca;
+    color: #ffffff;
+    box-shadow: 0 0 0 0.25rem rgba(49, 132, 253, 0.5);
+}
+
+.btn-primary:active,
+.btn-primary.active,
+.show > .btn-primary.dropdown-toggle {
+    background-color: #0a58ca;
+    border-color: #0a53be;
+    color: #ffffff;
+}
+
+.btn-primary:disabled,
+.btn-primary.disabled {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+    color: #ffffff;
+    opacity: 0.65;
+}
+
+/* 确保按钮在任何背景下都清晰可见 */
+.btn-lg {
+    padding: 0.5rem 1rem;
+    font-size: 1.125rem;
+    border-radius: 0.5rem;
+    text-decoration: none;
+}
+
+.btn-lg:hover {
+    text-decoration: none;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,905 @@
+{% extends "base.html" %}
+
+{% block title %}<span data-i18n="upload">文件上传</span> - <span data-i18n="app-title">PBMC医学论文训练数据生成器</span>{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Page Header -->
+            <div class="text-center mb-5">
+                <h1 class="fw-bold">
+                    <i class="fas fa-upload text-primary me-3"></i>
+                    <span data-i18n="upload-title">上传论文文件</span>
+                </h1>
+                <p class="text-muted" data-i18n="upload-subtitle">支持 PDF, DOCX, TXT, RTF, Markdown 等多种格式</p>
+            </div>
+            
+            <!-- Upload Area -->
+            <div class="upload-container">
+                <div id="uploadArea" class="upload-area border-2 border-dashed rounded-3 p-5 text-center mb-4">
+                    <div class="upload-content">
+                        <i class="fas fa-cloud-upload-alt text-primary mb-3" style="font-size: 3rem;"></i>
+                        <h4 class="fw-bold mb-3" data-i18n="upload-drag-text">拖拽文件到此处或点击上传</h4>
+                        <p class="text-muted mb-4" data-i18n="upload-size-limit">
+                            支持多文件同时上传，单文件最大 100MB
+                        </p>
+                        <input type="file" id="fileInput" multiple accept=".txt,.pdf,.docx,.doc,.rtf,.md,.html,.htm" class="d-none">
+                        <button type="button" id="selectFilesBtn" class="btn btn-primary btn-lg">
+                            <i class="fas fa-file-plus me-2"></i><span data-i18n="select-files">选择文件</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- File List -->
+                <div id="fileList" class="file-list mb-4" style="display: none;">
+                    <h5 class="fw-bold mb-3" data-i18n="selected-files">已选择的文件</h5>
+                    <div id="fileItems" class="list-group">
+                        <!-- Files will be added here dynamically -->
+                    </div>
+                </div>
+                
+                <!-- Upload Button -->
+                <div id="uploadControls" class="text-center" style="display: none;">
+                    <button type="button" id="uploadBtn" class="btn btn-success btn-lg me-3">
+                        <i class="fas fa-upload me-2"></i><span data-i18n="start-upload">开始上传</span>
+                    </button>
+                    <button type="button" id="clearBtn" class="btn btn-outline-secondary btn-lg">
+                        <i class="fas fa-times me-2"></i><span data-i18n="clear-list">清空列表</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Processing Options -->
+            <div id="processingOptions" class="processing-options bg-light rounded-3 p-4 mb-4" style="display: none;">
+                <h5 class="fw-bold mb-4">
+                    <i class="fas fa-cog me-2"></i><span data-i18n="processing-config">处理配置</span>
+                </h5>
+                
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="apiProvider" class="form-label fw-semibold" data-i18n="api-provider">API提供商</label>
+                        <select id="apiProvider" class="form-select">
+                            <option value="openrouter" data-i18n="openrouter-recommended">OpenRouter (推荐)</option>
+                            <option value="siliconflow" data-i18n="siliconflow-china">SiliconFlow (国内)</option>
+                            <option value="gemini" data-i18n="google-gemini">Google Gemini</option>
+                        </select>
+                        <div class="form-text" data-i18n="api-provider-help">选择AI服务提供商</div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label for="questionsPerPaper" class="form-label fw-semibold" data-i18n="questions-count">问题数量</label>
+                        <div class="input-group">
+                            <select id="questionsPerPaper" class="form-select">
+                                <option value="5" data-i18n="questions-5">5个问题</option>
+                                <option value="10" data-i18n="questions-10">10个问题</option>
+                                <option value="15" data-i18n="questions-15">15个问题</option>
+                                <option value="20" data-i18n="questions-20">20个问题</option>
+                                <option value="25" data-i18n="questions-25">25个问题</option>
+                                <option value="35" selected data-i18n="questions-35">35个问题</option>
+                                <option value="50" data-i18n="questions-50">50个问题</option>
+                                <option value="75" data-i18n="questions-75">75个问题</option>
+                                <option value="100" data-i18n="questions-100">100个问题</option>
+                                <option value="custom" data-i18n="questions-custom">自定义...</option>
+                            </select>
+                            <input type="number" id="customQuestionCount" class="form-control" min="1" max="500" placeholder="输入数量" style="display: none;">
+                        </div>
+                        <div class="form-text">
+                            <span data-i18n="questions-count-help">每篇论文生成的问题数量</span>
+                            <br><small class="text-muted" data-i18n="questions-range-help">可选范围：1-500个问题，数量越多处理时间越长</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row g-3 mt-2">
+                    <div class="col-md-3">
+                        <label for="questionLang" class="form-label fw-semibold" data-i18n="question-language">问题语言</label>
+                        <select id="questionLang" class="form-select">
+                            <option value="zh" data-i18n="chinese">中文</option>
+                            <option value="en" data-i18n="english">English</option>
+                            <option value="bi" data-i18n="bilingual">双语</option>
+                        </select>
+                        <div class="form-text" data-i18n="question-language-help">生成问题使用的语言</div>
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <label for="thinkLang" class="form-label fw-semibold" data-i18n="think-language">思考语言</label>
+                        <select id="thinkLang" class="form-select">
+                            <option value="zh" data-i18n="chinese">中文</option>
+                            <option value="en" data-i18n="english">English</option>
+                            <option value="bi" data-i18n="bilingual">双语</option>
+                        </select>
+                        <div class="form-text" data-i18n="think-language-help">AI思考过程使用的语言</div>
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <label for="outputLang" class="form-label fw-semibold" data-i18n="output-language">输出语言</label>
+                        <select id="outputLang" class="form-select">
+                            <option value="zh" data-i18n="chinese">中文</option>
+                            <option value="en" data-i18n="english">English</option>
+                            <option value="bi" data-i18n="bilingual">双语</option>
+                        </select>
+                        <div class="form-text" data-i18n="output-language-help">最终答案的语言</div>
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <label for="maxConcurrent" class="form-label fw-semibold" data-i18n="concurrent-count">并发数量</label>
+                        <select id="maxConcurrent" class="form-select">
+                            <option value="1" data-i18n="concurrent-1">1 (安全)</option>
+                            <option value="2" data-i18n="concurrent-2">2 (推荐)</option>
+                            <option value="5" selected data-i18n="concurrent-5">5 (平衡)</option>
+                            <option value="10" data-i18n="concurrent-10">10 (快速)</option>
+                        </select>
+                        <div class="form-text" data-i18n="concurrent-count-help">同时处理的API请求数量</div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mt-2 align-items-center">
+                    <div class="col-md-6">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="strictLangModeSwitch" checked>
+                            <label class="form-check-label fw-semibold" for="strictLangModeSwitch">
+                                <i class="fas fa-lock me-1"></i>
+                                <span data-i18n="strict-lang-mode">严格语言模式（锁定问题/思考/输出为同一语言）</span>
+                            </label>
+                        </div>
+                        <div class="form-text" data-i18n="strict-lang-mode-help">开启后，三项语言选择将保持一致，避免混用</div>
+                    </div>
+                </div>
+                
+                <!-- API Configuration Alert -->
+                <div class="alert alert-info mt-3" role="alert">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong data-i18n="api-config-note">注意：</strong><span data-i18n-html="api-config-detail">系统将使用 <code>.env</code> 文件中配置的API密钥。请确保已正确配置所选API提供商的密钥。</span>
+                    <br><small class="text-muted mt-1 d-block" data-i18n-html="api-config-help">
+                        如需修改API配置，请联系系统管理员或查看 <code>.env.example</code> 文件。
+                    </small>
+                </div>
+                
+                <div class="d-flex justify-content-between align-items-center mt-4">
+                    <div class="d-flex gap-3">
+                        <button type="button" id="previewBtn" class="btn btn-outline-primary">
+                            <i class="fas fa-eye me-2"></i><span data-i18n="preview-files">预览文件</span>
+                        </button>
+                        <button type="button" id="startProcessBtn" class="btn btn-primary">
+                            <i class="fas fa-play me-2"></i><span data-i18n="start-processing">开始处理</span>
+                        </button>
+                    </div>
+                    <div class="text-muted small">
+                        <i class="fas fa-info-circle me-1"></i>
+                        <span data-i18n="processing-time-note">处理时间取决于文件大小和数量</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- File Preview Modal -->
+<div class="modal fade" id="previewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-eye me-2"></i><span data-i18n="file-preview">文件预览</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="previewTabs">
+                    <ul class="nav nav-tabs" id="previewTabList" role="tablist">
+                        <!-- Tabs will be added dynamically -->
+                    </ul>
+                    <div class="tab-content mt-3" id="previewTabContent">
+                        <!-- Tab content will be added dynamically -->
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-i18n="close">关闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+class FileUploader {
+    constructor() {
+        this.files = [];
+        this.jobId = null;
+        this.initializeElements();
+        this.bindEvents();
+        this.setupSocketIO();
+    }
+    
+    initializeElements() {
+        this.uploadArea = document.getElementById('uploadArea');
+        this.fileInput = document.getElementById('fileInput');
+        this.selectFilesBtn = document.getElementById('selectFilesBtn');
+        this.fileList = document.getElementById('fileList');
+        this.fileItems = document.getElementById('fileItems');
+        this.uploadControls = document.getElementById('uploadControls');
+        this.uploadBtn = document.getElementById('uploadBtn');
+        this.clearBtn = document.getElementById('clearBtn');
+        this.processingOptions = document.getElementById('processingOptions');
+        this.previewBtn = document.getElementById('previewBtn');
+        this.startProcessBtn = document.getElementById('startProcessBtn');
+        this.strictLangSwitch = document.getElementById('strictLangModeSwitch');
+    }
+    
+    bindEvents() {
+        // File selection
+        this.selectFilesBtn.addEventListener('click', () => this.fileInput.click());
+        this.fileInput.addEventListener('change', (e) => this.handleFileSelect(e.target.files));
+        
+        // Drag and drop
+        this.uploadArea.addEventListener('dragover', (e) => this.handleDragOver(e));
+        this.uploadArea.addEventListener('drop', (e) => this.handleDrop(e));
+        this.uploadArea.addEventListener('dragleave', (e) => this.handleDragLeave(e));
+        
+        // Controls
+        this.uploadBtn.addEventListener('click', () => this.uploadFiles());
+        this.clearBtn.addEventListener('click', () => this.clearFiles());
+        this.previewBtn.addEventListener('click', () => this.previewFiles());
+        this.startProcessBtn.addEventListener('click', () => this.startProcessing());
+
+        // Language synchronization
+        this.setupLanguageSync();
+
+        // Strict language mode toggle
+        this.strictLangSwitch.addEventListener('change', (e) => this.toggleStrictLanguageMode(e.target.checked));
+    }
+    
+    setupLanguageSync() {
+        // 严格语言模式：从本地存储加载；默认开启
+        const saved = localStorage.getItem('strictLanguageMode');
+        this.strictLanguageMode = saved === null ? true : (saved === 'true');
+        if (this.strictLangSwitch) this.strictLangSwitch.checked = this.strictLanguageMode;
+
+        // 根据用户界面语言设置合理的默认值
+        this.setDefaultLanguages();
+
+        const q = document.getElementById('questionLang');
+        const t = document.getElementById('thinkLang');
+        const o = document.getElementById('outputLang');
+
+        const onChange = (srcEl) => {
+            const val = srcEl.value;
+            if (this.strictLanguageMode) {
+                q.value = val; t.value = val; o.value = val;
+            } else if (srcEl === q) {
+                this.handleQuestionLanguageChange(val);
+            }
+        };
+
+        q.addEventListener('change', (e) => onChange(e.target));
+        t.addEventListener('change', (e) => onChange(e.target));
+        o.addEventListener('change', (e) => onChange(e.target));
+
+        // 若严格模式开启，首次统一三项
+        if (this.strictLanguageMode) {
+            const base = q.value || 'en';
+            q.value = base; t.value = base; o.value = base;
+        }
+    }
+
+    toggleStrictLanguageMode(enabled) {
+        this.strictLanguageMode = !!enabled;
+        localStorage.setItem('strictLanguageMode', String(this.strictLanguageMode));
+        const q = document.getElementById('questionLang');
+        const t = document.getElementById('thinkLang');
+        const o = document.getElementById('outputLang');
+        if (this.strictLanguageMode) {
+            const base = q.value || t.value || o.value || 'en';
+            q.value = base; t.value = base; o.value = base;
+            this.showToast(window.i18n?.t('strict-lang-on', '严格语言模式已开启，三项语言已锁定一致'), 'info');
+        } else {
+            this.showToast(window.i18n?.t('strict-lang-off', '严格语言模式已关闭，可以分别选择语言'), 'info');
+        }
+    }
+    
+    setDefaultLanguages() {
+        // 获取当前界面语言
+        const currentLang = window.i18n?.getCurrentLanguage() || 'zh';
+        const defaultLang = currentLang === 'zh' ? 'zh' : 'en';
+        
+        // 设置默认语言（如果用户还没有选择过）
+        const languageSelects = ['questionLang', 'thinkLang', 'outputLang'];
+        languageSelects.forEach(selectId => {
+            const select = document.getElementById(selectId);
+            if (select && !select.dataset.userModified) {
+                select.value = defaultLang;
+            }
+        });
+    }
+    
+    handleQuestionLanguageChange(questionLang) {
+        // 标记用户已手动修改过问题语言
+        document.getElementById('questionLang').dataset.userModified = 'true';
+        
+        // 询问用户是否要同步其他语言设置
+        const message = questionLang === 'zh' 
+            ? '您选择了中文作为问题语言，是否也将思考语言和输出语言设置为中文？'
+            : 'You selected English for questions. Would you like to set thinking and output languages to English as well?';
+            
+        if (confirm(message)) {
+            document.getElementById('thinkLang').value = questionLang;
+            document.getElementById('outputLang').value = questionLang;
+            document.getElementById('thinkLang').dataset.userModified = 'true';
+            document.getElementById('outputLang').dataset.userModified = 'true';
+        }
+    }
+    
+    setupSocketIO() {
+        this.socket = io();
+        this.socket.on('progress', (data) => this.handleProgress(data));
+    }
+    
+    handleFileSelect(fileList) {
+        this.addFiles(Array.from(fileList));
+    }
+    
+    handleDragOver(e) {
+        e.preventDefault();
+        this.uploadArea.classList.add('drag-over');
+    }
+    
+    handleDrop(e) {
+        e.preventDefault();
+        this.uploadArea.classList.remove('drag-over');
+        this.addFiles(Array.from(e.dataTransfer.files));
+    }
+    
+    handleDragLeave(e) {
+        if (!this.uploadArea.contains(e.relatedTarget)) {
+            this.uploadArea.classList.remove('drag-over');
+        }
+    }
+    
+    addFiles(newFiles) {
+        // Filter supported files
+        const supportedFiles = newFiles.filter(file => this.isSupportedFile(file));
+        
+        if (supportedFiles.length !== newFiles.length) {
+            this.showToast(window.i18n?.t('unsupported-files', '部分文件格式不支持，已自动过滤'), 'warning');
+        }
+        
+        // Add to file list with unique IDs
+        supportedFiles.forEach(file => {
+            const existingFile = this.files.find(f => f.name === file.name && f.size === file.size && f.lastModified === file.lastModified);
+            if (!existingFile) {
+                // Add unique ID to each file
+                file._fileId = Date.now() + Math.random().toString(36).substr(2, 9);
+                this.files.push(file);
+            }
+        });
+        
+        this.updateFileList();
+    }
+    
+    isSupportedFile(file) {
+        const supportedTypes = ['.txt', '.pdf', '.docx', '.doc', '.rtf', '.md', '.html', '.htm'];
+        const extension = '.' + file.name.split('.').pop().toLowerCase();
+        return supportedTypes.includes(extension);
+    }
+    
+    updateFileList() {
+        if (this.files.length === 0) {
+            this.fileList.style.display = 'none';
+            this.uploadControls.style.display = 'none';
+            this.processingOptions.style.display = 'none';
+            // 重置上传状态
+            this.resetUploadState();
+            return;
+        }
+        
+        this.fileList.style.display = 'block';
+        this.uploadControls.style.display = 'block';
+        
+        this.fileItems.innerHTML = '';
+        this.files.forEach((file) => {
+            const item = this.createFileItem(file);
+            this.fileItems.appendChild(item);
+        });
+    }
+    
+    createFileItem(file) {
+        const item = document.createElement('div');
+        item.className = 'list-group-item d-flex justify-content-between align-items-center';
+        
+        const sizeText = this.formatFileSize(file.size);
+        const typeIcon = this.getFileIcon(file.name);
+        
+        item.innerHTML = `
+            <div class="d-flex align-items-center">
+                <i class="${typeIcon} text-primary me-3"></i>
+                <div>
+                    <div class="fw-semibold">${file.name}</div>
+                    <small class="text-muted">${sizeText}</small>
+                </div>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-danger remove-file-btn" data-file-id="${file._fileId}">
+                <i class="fas fa-times"></i>
+            </button>
+        `;
+        
+        // Add event listener for remove button
+        const removeBtn = item.querySelector('.remove-file-btn');
+        removeBtn.addEventListener('click', () => this.removeFileById(file._fileId));
+        
+        return item;
+    }
+    
+    getFileIcon(filename) {
+        const ext = filename.split('.').pop().toLowerCase();
+        const icons = {
+            'pdf': 'fas fa-file-pdf',
+            'docx': 'fas fa-file-word',
+            'doc': 'fas fa-file-word',
+            'txt': 'fas fa-file-alt',
+            'rtf': 'fas fa-file-alt',
+            'md': 'fas fa-file-code',
+            'html': 'fas fa-file-code',
+            'htm': 'fas fa-file-code'
+        };
+        return icons[ext] || 'fas fa-file';
+    }
+    
+    formatFileSize(bytes) {
+        if (bytes === 0) return '0 B';
+        const k = 1024;
+        const sizes = ['B', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+    
+    removeFile(index) {
+        // Legacy method for backward compatibility
+        this.files.splice(index, 1);
+        this.updateFileList();
+    }
+    
+    removeFileById(fileId) {
+        // New method using file ID - more reliable
+        const fileIndex = this.files.findIndex(file => file._fileId === fileId);
+        if (fileIndex !== -1) {
+            this.files.splice(fileIndex, 1);
+            this.updateFileList();
+            
+            // Show confirmation toast
+            this.showToast(window.i18n?.t('file-removed', '文件已移除'), 'success');
+        }
+    }
+    
+    clearFiles() {
+        this.files = [];
+        this.updateFileList();
+        this.fileInput.value = '';
+        // 显示清除成功提示
+        this.showToast(window.i18n?.t('files-cleared', '文件列表已清空'), 'info');
+    }
+    
+    resetUploadState() {
+        // 重置上传相关状态
+        this.jobId = null;
+        this.uploadBtn.style.display = 'block';
+        this.uploadBtn.disabled = false;
+        this.uploadBtn.innerHTML = '<i class="fas fa-upload me-2"></i>' + (window.i18n?.t('start-upload', '开始上传'));
+        this.processingOptions.style.display = 'none';
+    }
+    
+    async uploadFiles() {
+        if (this.files.length === 0) {
+            this.showToast(window.i18n?.t('select-files-first', '请先选择文件'), 'warning');
+            return;
+        }
+        
+        this.uploadBtn.disabled = true;
+        this.uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>' + (window.i18n?.t('uploading', '上传中...'));
+        
+        const formData = new FormData();
+        this.files.forEach(file => {
+            formData.append('files', file);
+        });
+        
+        try {
+            const response = await fetch('/upload', {
+                method: 'POST',
+                body: formData
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                this.jobId = result.job_id;
+                this.showToast(window.i18n?.t('upload-success', '文件上传成功！'), 'success');
+                this.processingOptions.style.display = 'block';
+                // 不再隐藏上传按钮，允许重新上传
+                // this.uploadBtn.style.display = 'none';
+            } else {
+                this.showToast((window.i18n?.t('upload-failed', '上传失败')) + ': ' + result.error, 'error');
+            }
+        } catch (error) {
+            this.showToast((window.i18n?.t('upload-failed', '上传失败')) + ': ' + error.message, 'error');
+        } finally {
+            this.uploadBtn.disabled = false;
+            this.uploadBtn.innerHTML = '<i class="fas fa-upload me-2"></i>' + (window.i18n?.t('start-upload', '开始上传'));
+        }
+    }
+    
+    async previewFiles() {
+        if (!this.jobId) {
+            this.showToast(window.i18n?.t('upload-files-first', '请先上传文件'), 'warning');
+            return;
+        }
+        
+        const modal = new bootstrap.Modal(document.getElementById('previewModal'));
+        const tabList = document.getElementById('previewTabList');
+        const tabContent = document.getElementById('previewTabContent');
+        
+        // Clear existing tabs
+        tabList.innerHTML = '';
+        tabContent.innerHTML = '';
+        
+        // Create tabs for each file
+        for (let i = 0; i < this.files.length; i++) {
+            const file = this.files[i];
+            const tabId = `preview-tab-${i}`;
+            const paneId = `preview-pane-${i}`;
+            
+            // Create tab
+            const tab = document.createElement('li');
+            tab.className = 'nav-item';
+            tab.innerHTML = `
+                <a class="nav-link ${i === 0 ? 'active' : ''}" 
+                   id="${tabId}" data-bs-toggle="tab" href="#${paneId}" role="tab">
+                    ${file.name}
+                </a>
+            `;
+            tabList.appendChild(tab);
+            
+            // Create tab pane
+            const pane = document.createElement('div');
+            pane.className = `tab-pane fade ${i === 0 ? 'show active' : ''}`;
+            pane.id = paneId;
+            pane.innerHTML = '<div class="text-center py-3"><i class="fas fa-spinner fa-spin"></i> ' + (window.i18n?.t('loading', '加载中...')) + '</div>';
+            tabContent.appendChild(pane);
+            
+            // Load preview content
+            this.loadPreview(i, paneId);
+        }
+        
+        modal.show();
+    }
+    
+    async loadPreview(fileIndex, paneId) {
+        try {
+            const response = await fetch(`/jobs/${this.jobId}/preview/${fileIndex}`);
+            const result = await response.json();
+            
+            const pane = document.getElementById(paneId);
+            if (result.success) {
+                pane.innerHTML = `
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between text-muted small">
+                            <span>文件: ${result.filename}</span>
+                            <span>预览: ${result.preview_length} / ${result.full_length} 字符</span>
+                        </div>
+                    </div>
+                    <div class="border rounded p-3" style="height: 400px; overflow-y: auto;">
+                        <pre class="mb-0" style="white-space: pre-wrap; font-size: 0.9em;">${result.content}</pre>
+                    </div>
+                `;
+            } else {
+                pane.innerHTML = `<div class="alert alert-danger">${window.i18n?.t('preview-failed', '预览失败')}: ${result.error}</div>`;
+            }
+        } catch (error) {
+            const pane = document.getElementById(paneId);
+            pane.innerHTML = `<div class="alert alert-danger">${window.i18n?.t('preview-failed', '预览失败')}: ${error.message}</div>`;
+        }
+    }
+    
+    async startProcessing() {
+        if (!this.jobId) {
+            this.showToast(window.i18n?.t('upload-files-first', '请先上传文件'), 'warning');
+            return;
+        }
+        
+        // 获取问题数量（支持自定义输入）
+        const questionsSelect = document.getElementById('questionsPerPaper');
+        const customInput = document.getElementById('customQuestionCount');
+        let questionsCount;
+        
+        if (questionsSelect.value === 'custom') {
+            questionsCount = parseInt(customInput.value) || 35;
+            // 验证范围
+            if (questionsCount < 1) questionsCount = 1;
+            if (questionsCount > 500) questionsCount = 500;
+        } else {
+            questionsCount = parseInt(questionsSelect.value) || 35;
+        }
+        
+        const questionLang = document.getElementById('questionLang').value || 'en';
+        const thinkLang = document.getElementById('thinkLang').value || 'en';
+        const outputLang = document.getElementById('outputLang').value || 'en';
+        
+        // 语言参数验证和标准化
+        const normalizeLanguage = (lang) => {
+            if (lang.startsWith('zh')) return 'zh';
+            if (lang.startsWith('en')) return 'en';
+            if (lang === 'bi' || lang === 'bilingual') return 'bi';
+            return 'en'; // 默认回退到英文
+        };
+        
+        const normalizedQuestionLang = normalizeLanguage(questionLang);
+        const normalizedThinkLang = normalizeLanguage(thinkLang);
+        const normalizedOutputLang = normalizeLanguage(outputLang);
+        
+        // 严格模式验证
+        if (this.strictLanguageMode === true) {
+            if (normalizedQuestionLang !== normalizedThinkLang || normalizedThinkLang !== normalizedOutputLang) {
+                this.showToast('严格语言模式下，所有语言设置必须一致', 'warning');
+                return;
+            }
+        }
+        
+        console.log('[LANG_FRONTEND] Language parameters:', {
+            original: { questionLang, thinkLang, outputLang },
+            normalized: { normalizedQuestionLang, normalizedThinkLang, normalizedOutputLang },
+            strictMode: this.strictLanguageMode
+        });
+        
+        const options = {
+            api_provider: document.getElementById('apiProvider').value,
+            question_lang: normalizedQuestionLang,
+            think_lang: normalizedThinkLang,
+            output_lang: normalizedOutputLang,
+            questions_per_paper: questionsCount,
+            max_concurrent: parseInt(document.getElementById('maxConcurrent').value),
+            strict_lang_mode: this.strictLanguageMode === true
+        };
+        
+        try {
+            const response = await fetch(`/jobs/${this.jobId}/process`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(options)
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                this.showProgressModal();
+                this.showToast(window.i18n?.t('processing-started', '开始处理，请耐心等待...'), 'info');
+            } else {
+                this.showToast((window.i18n?.t('processing-failed', '处理失败')) + ': ' + result.error, 'error');
+            }
+        } catch (error) {
+            this.showToast((window.i18n?.t('processing-failed', '处理失败')) + ': ' + error.message, 'error');
+        }
+    }
+    
+    showProgressModal() {
+        const modal = new bootstrap.Modal(document.getElementById('progressModal'), {
+            backdrop: 'static',
+            keyboard: false
+        });
+        modal.show();
+    }
+    
+    handleProgress(data) {
+        if (data.job_id !== this.jobId) return;
+        
+        const progressBar = document.querySelector('#progressModal .progress-bar');
+        const progressPercent = document.getElementById('progressPercent');
+        const progressStage = document.getElementById('progressStage');
+        const progressMessage = document.getElementById('progressMessage');
+        
+        progressBar.style.width = data.progress + '%';
+        progressPercent.textContent = Math.round(data.progress) + '%';
+        progressStage.textContent = this.getStageText(data.stage);
+        progressMessage.textContent = data.message;
+        
+        if (data.stage === 'completed') {
+            setTimeout(() => {
+                bootstrap.Modal.getInstance(document.getElementById('progressModal')).hide();
+                this.showResults(data.results);
+            }, 2000);
+        } else if (data.stage === 'failed') {
+            progressBar.className = 'progress-bar bg-danger';
+            setTimeout(() => {
+                bootstrap.Modal.getInstance(document.getElementById('progressModal')).hide();
+                this.showToast('处理失败: ' + data.error, 'error');
+            }, 3000);
+        }
+    }
+    
+    getStageText(stage) {
+        const stages = {
+            'converting': '格式转换',
+            'generating': '问题生成',
+            'completing': '完成处理',
+            'completed': '处理完成',
+            'failed': '处理失败'
+        };
+        return stages[stage] || stage;
+    }
+    
+    showResults(results) {
+        // Redirect to results page or show download options
+        window.location.href = `/jobs?completed=${this.jobId}`;
+    }
+    
+    showToast(message, type = 'info') {
+        const toast = document.getElementById('mainToast');
+        const toastBody = toast.querySelector('.toast-body');
+        const toastIcon = toast.querySelector('.toast-header i');
+        
+        toastBody.textContent = message;
+        
+        // Update icon and color based on type
+        const types = {
+            'success': { icon: 'fas fa-check-circle text-success', class: 'bg-success' },
+            'error': { icon: 'fas fa-exclamation-circle text-danger', class: 'bg-danger' },
+            'warning': { icon: 'fas fa-exclamation-triangle text-warning', class: 'bg-warning' },
+            'info': { icon: 'fas fa-info-circle text-primary', class: 'bg-primary' }
+        };
+        
+        const typeConfig = types[type] || types['info'];
+        toastIcon.className = typeConfig.icon;
+        
+        const bsToast = new bootstrap.Toast(toast);
+        bsToast.show();
+    }
+}
+
+// Initialize file uploader when page loads
+let fileUploader;
+document.addEventListener('DOMContentLoaded', function() {
+    fileUploader = new FileUploader();
+    
+    // 初始化问题数量控制逻辑
+    const questionsSelect = document.getElementById('questionsPerPaper');
+    const customInput = document.getElementById('customQuestionCount');
+    
+    if (questionsSelect && customInput) {
+        questionsSelect.addEventListener('change', function() {
+            if (this.value === 'custom') {
+                customInput.style.display = 'block';
+                customInput.focus();
+                customInput.value = '35'; // 默认值
+            } else {
+                customInput.style.display = 'none';
+            }
+        });
+        
+        // 自定义输入验证
+        customInput.addEventListener('input', function() {
+            let value = parseInt(this.value);
+            if (isNaN(value) || value < 1) {
+                this.setCustomValidity('请输入有效数值（1-500）');
+            } else if (value > 500) {
+                this.setCustomValidity('最大支持500个问题');
+            } else {
+                this.setCustomValidity('');
+            }
+        });
+        
+        // 防止输入负数和小数
+        customInput.addEventListener('keydown', function(e) {
+            if (e.key === '-' || e.key === '.' || e.key === '+' || e.key === 'e') {
+                e.preventDefault();
+            }
+        });
+    }
+});
+</script>
+
+<style>
+.upload-area {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-color: #ced4da !important;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.upload-area:hover {
+    border-color: #0d6efd !important;
+    background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+}
+
+.upload-area.drag-over {
+    border-color: #0d6efd !important;
+    background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+    box-shadow: 0 0 20px rgba(13, 110, 253, 0.2);
+}
+
+.file-list .list-group-item {
+    border: none;
+    background: #f8f9fa;
+    margin-bottom: 8px;
+    border-radius: 8px;
+}
+
+.processing-options {
+    border: 1px solid #dee2e6;
+}
+
+.feature-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+/* 修复开始处理按钮和其他主要按钮的颜色对比度 */
+.btn-primary {
+    background-color: #0d6efd !important;
+    border-color: #0d6efd !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background-color: #0b5ed7 !important;
+    border-color: #0a58ca !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 0 0.25rem rgba(49, 132, 253, 0.5) !important;
+}
+
+.btn-primary:active,
+.btn-primary.active {
+    background-color: #0a58ca !important;
+    border-color: #0a53be !important;
+    color: #ffffff !important;
+}
+
+.btn-primary:disabled,
+.btn-primary.disabled {
+    background-color: #0d6efd !important;
+    border-color: #0d6efd !important;
+    color: #ffffff !important;
+    opacity: 0.65 !important;
+}
+
+/* 特别针对开始处理按钮 */
+#startProcessBtn {
+    background-color: #198754 !important; /* 使用成功色绿色 */
+    border-color: #198754 !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.1) !important;
+}
+
+#startProcessBtn:hover,
+#startProcessBtn:focus {
+    background-color: #157347 !important;
+    border-color: #146c43 !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 0 0.25rem rgba(25, 135, 84, 0.5) !important;
+}
+
+#startProcessBtn:active,
+#startProcessBtn.active {
+    background-color: #146c43 !important;
+    border-color: #13653f !important;
+    color: #ffffff !important;
+}
+
+/* 确保按钮文字清晰可读 */
+.btn i {
+    color: inherit !important;
+}
+
+.btn span {
+    color: inherit !important;
+}
+</style>
+{% endblock %}

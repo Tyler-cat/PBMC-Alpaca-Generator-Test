@@ -1,0 +1,1239 @@
+/* Custom Styles for PBMC Medical Paper Training Data Generator */
+
+/* 基础设置 - 支持完整的深浅色模式切换 */
+:root {
+    /* 品牌主色调 - 优化对比度 */
+    --primary-color: #0056b3;
+    --primary-hover: #004494;
+    --primary-light: #e3f2fd;
+    --primary-dark: #003d82;
+    
+    /* 语义化颜色 - 高对比度 */
+    --secondary-color: #495057;
+    --success-color: #146c43;
+    --warning-color: #b45309;
+    --danger-color: #b02a37;
+    --info-color: #087990;
+    
+    /* 中性色彩系统 */
+    --dark-color: #1a1a1a;
+    --light-color: #ffffff;
+    --gray-50: #f8f9fa;
+    --gray-100: #e9ecef;
+    --gray-200: #dee2e6;
+    --gray-300: #ced4da;
+    --gray-400: #adb5bd;
+    --gray-500: #6c757d;
+    --gray-600: #495057;
+    --gray-700: #343a40;
+    --gray-800: #212529;
+    --gray-900: #0d1117;
+    
+    /* 文本颜色 - 满足WCAG AA标准 */
+    --text-primary: #212529;
+    --text-secondary: #495057;
+    --text-muted: #6c757d;
+    --text-light: #adb5bd;
+    --text-inverse: #ffffff;
+    
+    /* 背景颜色 */
+    --bg-primary: #ffffff;
+    --bg-secondary: #f8f9fa;
+    --bg-tertiary: #e9ecef;
+    --bg-dark: #212529;
+    --bg-inverse: #0d1117;
+    
+    /* 边框和阴影 */
+    --border-color: #dee2e6;
+    --border-light: #e9ecef;
+    --border-dark: #495057;
+    
+    /* 组件样式 */
+    --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --border-radius: 8px;
+    --border-radius-lg: 12px;
+    --border-radius-sm: 4px;
+    --box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    --box-shadow-lg: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    --transition: all 0.2s ease-in-out;
+    --transition-fast: all 0.1s ease-in-out;
+}
+
+/* 深色模式变量 */
+[data-theme="dark"] {
+    /* 重新定义深色模式下的颜色 */
+    --primary-color: #4dabf7;
+    --primary-hover: #339af0;
+    --primary-light: #1e293b;
+    --primary-dark: #74c0fc;
+    
+    --secondary-color: #94a3b8;
+    --success-color: #51cf66;
+    --warning-color: #ffd43b;
+    --danger-color: #ff6b6b;
+    --info-color: #22d3ee;
+    
+    /* 深色背景 - 修正错误的颜色设置 */
+    --bg-primary: #0d1117;
+    --bg-secondary: #161b22;
+    --bg-tertiary: #21262d;
+    --bg-dark: #21262d;        /* 修正：不应该是白色 */
+    --bg-inverse: #f0f6fc;     /* 修正：用于需要亮色背景的场景 */
+    
+    /* 深色文本 - 确保足够对比度 */
+    --text-primary: #f0f6fc;
+    --text-secondary: #c9d1d9;
+    --text-muted: #8b949e;
+    --text-light: #6e7681;
+    --text-inverse: #24292f;
+    
+    /* 深色边框 */
+    --border-color: #30363d;
+    --border-light: #21262d;
+    --border-dark: #484f58;    /* 修正：提供足够对比度 */
+    
+    /* 调整灰色系统 */
+    --gray-50: #0d1117;
+    --gray-100: #161b22;
+    --gray-200: #21262d;
+    --gray-300: #30363d;
+    --gray-400: #484f58;
+    --gray-500: #6e7681;
+    --gray-600: #8b949e;
+    --gray-700: #c9d1d9;
+    --gray-800: #f0f6fc;
+    --gray-900: #ffffff;
+}
+
+/* 全局样式 - 应用新的颜色系统 */
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font-family);
+    line-height: 1.6;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    transition: var(--transition);
+}
+
+/* 确保深色模式时 Bootstrap 组件也会自动调整 */
+body[data-theme="dark"] {
+    --bs-body-bg: var(--bg-primary);
+    --bs-body-color: var(--text-primary);
+    --bs-border-color: var(--border-color);
+    --bs-link-color: var(--primary-color);
+    --bs-link-hover-color: var(--primary-hover);
+    
+    /* Bootstrap 组件深色调整 - 修正颜色映射 */
+    --bs-primary: var(--primary-color);
+    --bs-secondary: var(--secondary-color);
+    --bs-success: var(--success-color);
+    --bs-warning: var(--warning-color);
+    --bs-danger: var(--danger-color);
+    --bs-info: var(--info-color);
+    --bs-light: var(--bg-tertiary);    /* 修正：应该是深色背景中的亮色 */
+    --bs-dark: var(--text-primary);    /* 修正：应该是深色模式下的文字色 */
+    
+    /* 修正Bootstrap表单和输入控件 */
+    --bs-form-control-bg: var(--bg-secondary);
+    --bs-form-control-color: var(--text-primary);
+    --bs-form-control-border-color: var(--border-color);
+    --bs-form-control-focus-border-color: var(--primary-color);
+    
+    /* 修正Bootstrap下拉菜单 */
+    --bs-dropdown-bg: var(--bg-secondary);
+    --bs-dropdown-color: var(--text-primary);
+    --bs-dropdown-border-color: var(--border-color);
+    --bs-dropdown-link-color: var(--text-primary);
+    --bs-dropdown-link-hover-color: var(--text-primary);
+    --bs-dropdown-link-hover-bg: var(--bg-tertiary);
+}
+
+/* 导航栏 - 优化对比度和深色模式支持 */
+.navbar {
+    box-shadow: var(--box-shadow);
+    backdrop-filter: blur(10px);
+    background-color: var(--primary-color) !important;
+    border-bottom: 1px solid var(--border-color);
+}
+
+/* 深色模式下的导航栏优化 */
+[data-theme="dark"] .navbar {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%) !important;
+    border-bottom-color: var(--border-color);
+}
+
+.navbar-brand {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #ffffff !important; /* 强制设置为纯白色 */
+}
+
+/* 深色模式下确保导航链接可见 */
+.navbar-nav .nav-link {
+    color: rgba(255, 255, 255, 0.9) !important;
+    font-weight: 500;
+    transition: var(--transition);
+}
+
+.navbar-nav .nav-link:hover {
+    color: var(--text-inverse) !important;
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: var(--border-radius-sm);
+}
+
+/* 确保下拉菜单在深色模式下可见 */
+[data-theme="dark"] .dropdown-menu {
+    background-color: var(--bg-secondary) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: var(--border-radius);
+}
+
+[data-theme="dark"] .dropdown-item {
+    color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .dropdown-item:hover {
+    background-color: var(--bg-tertiary) !important;
+    color: var(--text-primary) !important;
+}
+
+/* 主要内容区域 */
+.main-content {
+    min-height: calc(100vh - 160px);
+    flex: 1;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+/* 英雄区域 - 改进渐变和对比度 */
+.hero-section {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+    min-height: 70vh;
+    display: flex;
+    align-items: center;
+    color: var(--text-inverse);
+}
+
+/* 确保Hero区域文字在所有模式下都清晰可见 */
+.hero-section .hero-content h1,
+.hero-section .hero-content p,
+.hero-section .hero-content * {
+    color: white !important;
+}
+
+/* 深色模式下Hero区域的特殊处理 */
+[data-theme="dark"] .hero-section {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+}
+
+[data-theme="dark"] .hero-section .hero-content h1,
+[data-theme="dark"] .hero-section .hero-content p,
+[data-theme="dark"] .hero-section .hero-content * {
+    color: #f0f6fc !important;
+}
+
+/* 确保Hero区域按钮在所有模式下可见 */
+.hero-section .btn-outline-light {
+    color: white !important;
+    border-color: rgba(255, 255, 255, 0.5) !important;
+    background-color: transparent !important;
+}
+
+.hero-section .btn-outline-light:hover {
+    color: var(--primary-color) !important;
+    background-color: white !important;
+    border-color: white !important;
+}
+
+.min-vh-50 {
+    min-height: 50vh;
+}
+
+/* 特性卡片 - 深色模式适配 */
+.feature-card {
+    transition: var(--transition);
+    border: 1px solid var(--border-color);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    border-radius: var(--border-radius);
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--box-shadow-lg);
+    border-color: var(--primary-color);
+}
+
+.feature-icon {
+    height: 60px;
+    display: flex;
+    align-items: center;
+}
+
+/* 进程步骤 */
+.process-step {
+    padding: 2rem 1rem;
+    color: var(--text-primary);
+}
+
+.step-number {
+    width: 60px;
+    height: 60px;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #ffffff !important; /* 强制设置为纯白色 */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transition: all 0.3s ease;
+}
+
+.step-number:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+}
+
+/* 深色模式下的步骤数字优化 */
+[data-theme="dark"] .step-number.bg-primary {
+    background: linear-gradient(135deg, #4dabf7 0%, #339af0 100%) !important;
+    color: #ffffff !important;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .step-number.bg-success {
+    background: linear-gradient(135deg, #51cf66 0%, #40c057 100%) !important;
+    color: #ffffff !important;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .step-number.bg-warning {
+    background: linear-gradient(135deg, #ffd43b 0%, #fab005 100%) !important;
+    color: #000000 !important; /* 黄色背景使用黑色文字 */
+    border: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+/* 确保步骤标题和描述在深色模式下可见 */
+[data-theme="dark"] .process-step h5 {
+    color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .process-step p {
+    color: var(--text-muted) !important;
+}
+
+/* 深色模式下的流程区域背景优化 */
+[data-theme="dark"] .py-5.bg-light {
+    background-color: var(--bg-secondary) !important;
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+}
+
+/* 深色模式下流程区域的额外对比度提升 */
+[data-theme="dark"] .process-step {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.02) 0%, rgba(255, 255, 255, 0.05) 100%);
+    border-radius: var(--border-radius);
+    padding: 2.5rem 1.5rem;
+    transition: all 0.3s ease;
+}
+
+[data-theme="dark"] .process-step:hover {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.08) 100%);
+    transform: translateY(-2px);
+}
+
+/* 按钮增强 - 支持深色模式 */
+.btn {
+    border-radius: var(--border-radius);
+    font-weight: 500;
+    transition: var(--transition);
+    border: none;
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--box-shadow-lg);
+    z-index: 2;
+}
+
+.btn-lg {
+    padding: 0.75rem 2rem;
+    font-size: 1.1rem;
+}
+
+/* 修正立即开始按钮的渲染层级问题 */
+.btn-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: var(--text-inverse);
+    z-index: 10;
+}
+
+.btn-primary::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+    z-index: -1;
+}
+
+.btn-primary:hover::before {
+    left: 100%;
+}
+
+.btn-primary:hover {
+    background-color: var(--primary-hover);
+    border-color: var(--primary-hover);
+    color: var(--text-inverse);
+    z-index: 10;
+}
+
+.btn-outline-primary {
+    color: var(--primary-color);
+    border-color: var(--primary-color);
+    background-color: transparent;
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: var(--text-inverse);
+}
+
+/* 卡片增强 - 深色模式适配 */
+.card {
+    border-radius: var(--border-radius);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--box-shadow);
+    transition: var(--transition);
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+.card:hover {
+    box-shadow: var(--box-shadow-lg);
+}
+
+.card-header {
+    background-color: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-primary);
+}
+
+.card-body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+/* 文件上传区域 - 深色模式适配 */
+.upload-area {
+    background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+    border: 2px dashed var(--border-color);
+    border-radius: var(--border-radius);
+    transition: var(--transition);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    color: var(--text-primary);
+}
+
+.upload-area::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+}
+
+[data-theme="dark"] .upload-area::before {
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+}
+
+.upload-area:hover::before {
+    left: 100%;
+}
+
+/* 浅色模式下的上传区域悬停效果 */
+[data-theme="light"] .upload-area:hover {
+    border-color: var(--primary-color);
+    background: linear-gradient(135deg, var(--primary-light) 0%, var(--bg-tertiary) 100%);
+}
+
+[data-theme="light"] .upload-area.drag-over {
+    border-color: var(--primary-color);
+    background: linear-gradient(135deg, var(--primary-light) 0%, var(--bg-tertiary) 100%);
+    box-shadow: 0 0 20px rgba(13, 110, 253, 0.2);
+    transform: scale(1.02);
+}
+
+/* 深色模式下的上传区域优化 - 降低亮度 */
+[data-theme="dark"] .upload-area {
+    background: linear-gradient(135deg, #161b22 0%, #21262d 100%);
+    border-color: #30363d;
+}
+
+[data-theme="dark"] .upload-area:hover {
+    border-color: var(--primary-color);
+    background: linear-gradient(135deg, #21262d 0%, #30363d 100%);
+    box-shadow: 0 0 15px rgba(77, 171, 247, 0.1);
+}
+
+[data-theme="dark"] .upload-area.drag-over {
+    border-color: var(--primary-color);
+    background: linear-gradient(135deg, #21262d 0%, #30363d 100%);
+    box-shadow: 0 0 20px rgba(77, 171, 247, 0.2);
+    transform: scale(1.02);
+}
+
+/* 确保上传区域内的文字在深色模式下可见 */
+[data-theme="dark"] .upload-area h4,
+[data-theme="dark"] .upload-area p {
+    color: var(--text-primary) !important;
+}
+
+/* 文件列表 - 深色模式适配 */
+.file-list .list-group-item {
+    border: none;
+    background: var(--bg-secondary);
+    margin-bottom: 8px;
+    border-radius: var(--border-radius);
+    transition: var(--transition);
+    color: var(--text-primary);
+}
+
+.file-list .list-group-item:hover {
+    background: var(--bg-tertiary);
+    transform: translateX(5px);
+}
+
+/* 进度条增强 - 深色模式适配 */
+.progress {
+    height: 8px;
+    border-radius: 10px;
+    background-color: var(--bg-tertiary);
+    overflow: hidden;
+}
+
+.progress-bar {
+    border-radius: 10px;
+    transition: width 0.6s ease;
+    background-color: var(--primary-color);
+}
+
+.progress-bar-animated {
+    background-size: 20px 20px;
+    animation: progress-bar-stripes 1s linear infinite;
+}
+
+@keyframes progress-bar-stripes {
+    0% {
+        background-position-x: 20px;
+    }
+}
+
+/* 模态框增强 - 深色模式适配 */
+.modal-content {
+    border-radius: var(--border-radius);
+    border: none;
+    box-shadow: var(--box-shadow-lg);
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+.modal-header {
+    border-bottom: 1px solid var(--border-color);
+    background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+    color: var(--text-primary);
+}
+
+.modal-body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+.modal-footer {
+    border-top: 1px solid var(--border-color);
+    background-color: var(--bg-secondary);
+}
+
+/* Toast 增强 - 深色模式适配 */
+.toast {
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow-lg);
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+}
+
+.toast-header {
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.toast-body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+/* 统计数字 */
+.stat-item h3 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: var(--text-primary);
+}
+
+.stat-item p {
+    color: var(--text-muted);
+}
+
+/* 页脚 - 深色模式适配 */
+.footer {
+    margin-top: auto;
+    background: linear-gradient(135deg, var(--gray-800) 0%, var(--gray-700) 100%);
+    color: var(--text-inverse);
+}
+
+/* 深色模式下的页脚优化 */
+[data-theme="dark"] .footer {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    color: var(--text-primary);
+}
+
+/* 标签增强 */
+.badge {
+    font-size: 0.75em;
+    font-weight: 500;
+    padding: 0.5em 0.75em;
+    border-radius: 6px;
+}
+
+/* 表格增强 - 深色模式适配 */
+.table {
+    border-collapse: separate;
+    border-spacing: 0;
+    color: var(--text-primary);
+}
+
+.table th {
+    font-weight: 600;
+    color: var(--text-primary);
+    background: var(--bg-secondary);
+    border-color: var(--border-color);
+}
+
+.table td {
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+.table-striped > tbody > tr:nth-of-type(odd) > td {
+    background-color: var(--bg-secondary);
+}
+
+/* 任务卡片特殊样式 */
+.job-card {
+    transition: var(--transition);
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+.job-card:hover {
+    transform: translateY(-3px);
+}
+
+.job-card .card-header {
+    background: linear-gradient(135deg, var(--primary-light) 0%, var(--bg-secondary) 100%);
+    border-bottom: 1px solid var(--border-color);
+}
+
+/* 预览区域 */
+.preview-content {
+    background: var(--bg-secondary);
+    border-radius: var(--border-radius);
+    max-height: 400px;
+    overflow-y: auto;
+    color: var(--text-primary);
+}
+
+.preview-content pre {
+    background: transparent;
+    border: none;
+    font-size: 0.9em;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    color: var(--text-primary);
+}
+
+/* Tab 增强 - 深色模式适配 */
+.nav-tabs {
+    border-bottom: 1px solid var(--border-color);
+}
+
+.nav-tabs .nav-link {
+    border: none;
+    color: var(--text-secondary);
+    font-weight: 500;
+    transition: var(--transition);
+    background-color: transparent;
+}
+
+.nav-tabs .nav-link:hover {
+    color: var(--primary-color);
+    background: var(--primary-light);
+}
+
+.nav-tabs .nav-link.active {
+    color: var(--primary-color);
+    background: var(--bg-primary);
+    border-bottom: 2px solid var(--primary-color);
+}
+
+/* 表单控件 - 深色模式适配 */
+.form-control {
+    background-color: var(--bg-primary);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+.form-control:focus {
+    background-color: var(--bg-primary);
+    border-color: var(--primary-color);
+    color: var(--text-primary);
+    box-shadow: 0 0 0 0.2rem rgba(var(--primary-color), 0.25);
+}
+
+.form-select {
+    background-color: var(--bg-primary);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+.form-select:focus {
+    background-color: var(--bg-primary);
+    border-color: var(--primary-color);
+    color: var(--text-primary);
+}
+
+.form-label {
+    color: var(--text-primary);
+}
+
+.form-text {
+    color: var(--text-muted);
+}
+
+/* Alert 组件 - 深色模式适配 */
+.alert {
+    border-radius: var(--border-radius);
+    border: 1px solid;
+}
+
+.alert-info {
+    background-color: var(--info-color);
+    border-color: var(--info-color);
+    color: var(--text-inverse);
+}
+
+.alert-success {
+    background-color: var(--success-color);
+    border-color: var(--success-color);
+    color: var(--text-inverse);
+}
+
+.alert-warning {
+    background-color: var(--warning-color);
+    border-color: var(--warning-color);
+    color: var(--text-inverse);
+}
+
+.alert-danger {
+    background-color: var(--danger-color);
+    border-color: var(--danger-color);
+    color: var(--text-inverse);
+}
+
+/* 动画 */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in-up {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+/* 加载动画 */
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.fa-spin {
+    animation: spin 1s linear infinite;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .hero-section {
+        min-height: 50vh;
+        padding: 2rem 0;
+    }
+    
+    .hero-section .display-4 {
+        font-size: 2rem;
+    }
+    
+    .feature-card {
+        margin-bottom: 2rem;
+    }
+    
+    .btn-lg {
+        padding: 0.5rem 1.5rem;
+        font-size: 1rem;
+    }
+    
+    .upload-area {
+        padding: 2rem 1rem;
+    }
+    
+    .step-number {
+        width: 50px;
+        height: 50px;
+        font-size: 1.2rem;
+    }
+}
+
+/* 语言切换下拉菜单 */
+.language-toggle {
+    min-width: 120px;
+}
+
+.language-toggle .dropdown-toggle {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: var(--text-inverse);
+    padding: 0.375rem 0.75rem;
+    border-radius: var(--border-radius-sm);
+}
+
+.language-toggle .dropdown-toggle:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.3);
+    color: var(--text-inverse);
+}
+
+.language-toggle .dropdown-menu {
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--box-shadow-lg);
+}
+
+.language-toggle .dropdown-item {
+    color: var(--text-primary);
+    transition: var(--transition);
+}
+
+.language-toggle .dropdown-item:hover {
+    background: var(--primary-color);
+    color: var(--text-inverse);
+}
+
+.language-toggle .dropdown-item.active {
+    background: var(--primary-color);
+    color: var(--text-inverse);
+}
+
+/* 浏览器默认深色模式支持 */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+        /* 自动应用深色主题变量 */
+        --primary-color: #4dabf7;
+        --primary-hover: #339af0;
+        --primary-light: #1e293b;
+        --primary-dark: #74c0fc;
+        
+        --secondary-color: #94a3b8;
+        --success-color: #51cf66;
+        --warning-color: #ffd43b;
+        --danger-color: #ff6b6b;
+        --info-color: #22d3ee;
+        
+        --bg-primary: #0d1117;
+        --bg-secondary: #161b22;
+        --bg-tertiary: #21262d;
+        --bg-dark: #ffffff;
+        --bg-inverse: #ffffff;
+        
+        --text-primary: #f0f6fc;
+        --text-secondary: #c9d1d9;
+        --text-muted: #8b949e;
+        --text-light: #6e7681;
+        --text-inverse: #24292f;
+        
+        --border-color: #30363d;
+        --border-light: #21262d;
+        --border-dark: #f0f6fc;
+        
+        --gray-50: #0d1117;
+        --gray-100: #161b22;
+        --gray-200: #21262d;
+        --gray-300: #30363d;
+        --gray-400: #484f58;
+        --gray-500: #6e7681;
+        --gray-600: #8b949e;
+        --gray-700: #c9d1d9;
+        --gray-800: #f0f6fc;
+        --gray-900: #ffffff;
+    }
+}
+
+/* 滚动条美化 - 深色模式适配 */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-secondary);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+}
+
+/* ===========================================
+   修正文字可见性问题 - 强制对比度修正
+   =========================================== */
+
+/* 确保所有文本元素在深色模式下可见 */
+[data-theme="dark"] * {
+    /* 强制确保基本的颜色继承 */
+}
+
+/* 修正可能的白色背景+白色文字问题 */
+[data-theme="dark"] .bg-white,
+[data-theme="dark"] .bg-light {
+    background-color: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+}
+
+/* 修正可能的黑色背景+黑色文字问题 */
+[data-theme="light"] .bg-dark {
+    background-color: var(--gray-800) !important;
+    color: var(--text-inverse) !important;
+}
+
+/* 强制修正Bootstrap按钮对比度 */
+[data-theme="dark"] .btn-light {
+    background-color: var(--bg-tertiary) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+}
+
+[data-theme="dark"] .btn-dark {
+    background-color: var(--text-primary) !important;
+    color: var(--bg-primary) !important;
+    border-color: var(--text-primary) !important;
+}
+
+/* 强制修正列表组件 */
+[data-theme="dark"] .list-group-item {
+    background-color: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+}
+
+/* 强制修正警告框组件 */
+[data-theme="dark"] .alert {
+    border-color: var(--border-color) !important;
+}
+
+[data-theme="dark"] .alert-light {
+    background-color: var(--bg-tertiary) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+}
+
+[data-theme="dark"] .alert-dark {
+    background-color: var(--bg-primary) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+}
+
+/* 修正可能的文本颜色问题 */
+[data-theme="dark"] .text-dark {
+    color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .text-light {
+    color: var(--text-muted) !important;
+}
+
+[data-theme="light"] .text-light {
+    color: var(--gray-400) !important;
+}
+
+/* 强制修正表格对比度 */
+[data-theme="dark"] .table-light {
+    background-color: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .table-dark {
+    background-color: var(--bg-tertiary) !important;
+    color: var(--text-primary) !important;
+}
+
+/* 修正可能出现的链接可见性问题 */
+[data-theme="dark"] a {
+    color: var(--primary-color);
+}
+
+[data-theme="dark"] a:hover {
+    color: var(--primary-hover);
+}
+
+/* 确保所有可能的白色文字在白色背景上的问题都被解决 */
+[data-theme="dark"] .text-white {
+    color: var(--text-primary) !important;
+}
+
+/* 但是Hero区域的text-white应该保持白色 */
+.hero-section [data-theme="dark"] .text-white,
+.hero-section.text-white,
+.hero-section .text-white {
+    color: white !important;
+}
+
+/* 修正text-muted的对比度问题 */
+.text-muted {
+    color: var(--text-muted) !important;
+}
+
+/* 确保深色模式下text-muted有足够对比度 */
+[data-theme="dark"] .text-muted {
+    color: #8b949e !important;
+}
+
+/* 确保浅色模式下text-muted也有足够对比度 */
+[data-theme="light"] .text-muted {
+    color: #6c757d !important;
+}
+
+/* 修正可能的文本颜色问题 - 更具体的选择器 */
+[data-theme="dark"] .text-dark:not(.hero-section *) {
+    color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .text-light:not(.hero-section *) {
+    color: var(--text-muted) !important;
+}
+
+[data-theme="light"] .text-light:not(.hero-section *) {
+    color: var(--gray-400) !important;
+}
+
+/* 确保代码块在深色模式下可见 */
+[data-theme="dark"] code,
+[data-theme="dark"] pre {
+    background-color: var(--bg-tertiary) !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border-color);
+}
+
+/* 确保引用块在深色模式下可见 */
+[data-theme="dark"] blockquote {
+    background-color: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+    border-left: 4px solid var(--primary-color);
+}
+
+/* 修正任何可能的高对比度问题 */
+[data-theme="dark"] .border-light {
+    border-color: var(--border-color) !important;
+}
+
+[data-theme="dark"] .border-dark {
+    border-color: var(--border-dark) !important;
+}
+
+/* ========================================
+   特定页面组件的可见性修正
+   ======================================== */
+
+/* 任务管理页面的特殊修正 */
+[data-theme="dark"] .job-card .card-header {
+    background: linear-gradient(135deg, #21262d 0%, #161b22 100%);
+    color: var(--text-primary);
+    border-bottom-color: var(--border-color);
+}
+
+/* 确保按钮在深色模式下的对比度 */
+[data-theme="dark"] .btn-outline-primary {
+    color: var(--primary-color);
+    border-color: var(--primary-color);
+    background-color: transparent;
+}
+
+[data-theme="dark"] .btn-outline-primary:hover {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: #ffffff;
+}
+
+[data-theme="dark"] .btn-outline-primary.active {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: #ffffff;
+}
+
+/* 确保表单控件文字可见 */
+[data-theme="dark"] .form-control,
+[data-theme="dark"] .form-select {
+    background-color: var(--bg-secondary);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+[data-theme="dark"] .form-control:focus,
+[data-theme="dark"] .form-select:focus {
+    background-color: var(--bg-secondary);
+    border-color: var(--primary-color);
+    color: var(--text-primary);
+    box-shadow: 0 0 0 0.2rem rgba(77, 171, 247, 0.25);
+}
+
+/* 修正小标签和辅助文字 */
+[data-theme="dark"] .form-text,
+[data-theme="dark"] .small,
+[data-theme="dark"] small {
+    color: var(--text-muted) !important;
+}
+
+/* 确保标题文字可见 */
+[data-theme="dark"] h1, [data-theme="dark"] h2, 
+[data-theme="dark"] h3, [data-theme="dark"] h4, 
+[data-theme="dark"] h5, [data-theme="dark"] h6 {
+    color: var(--text-primary) !important;
+}
+
+/* 确保段落文字可见 */
+[data-theme="dark"] p {
+    color: var(--text-primary);
+}
+
+/* 修正可能出现的继承问题 */
+[data-theme="dark"] .container,
+[data-theme="dark"] .row,
+[data-theme="dark"] .col,
+[data-theme="dark"] [class*="col-"] {
+    color: inherit;
+}
+
+/* 确保图标颜色正确 */
+[data-theme="dark"] .text-primary {
+    color: var(--primary-color) !important;
+}
+
+[data-theme="dark"] .text-secondary {
+    color: var(--secondary-color) !important;
+}
+
+[data-theme="dark"] .text-success {
+    color: var(--success-color) !important;
+}
+
+[data-theme="dark"] .text-warning {
+    color: var(--warning-color) !important;
+}
+
+[data-theme="dark"] .text-danger {
+    color: var(--danger-color) !important;
+}
+
+[data-theme="dark"] .text-info {
+    color: var(--info-color) !important;
+}
+
+/* ========================================
+   终极备用修正 - 确保没有文字不可见
+   ======================================== */
+
+/* 深色模式下的全局文字保护 */
+[data-theme="dark"] {
+    /* 确保基础文字颜色 */
+    color: var(--text-primary);
+}
+
+/* 深色模式下避免任何可能的白色文字在白色背景 */
+[data-theme="dark"] *:not(.hero-section *):not(.navbar *):not(.footer *) {
+    /* 防止继承导致的不可见文字 */
+}
+
+/* 浅色模式下避免任何可能的黑色文字在黑色背景 */
+[data-theme="light"] .bg-dark *,
+[data-theme="light"] .navbar-dark *,
+[data-theme="light"] .text-dark {
+    color: white !important;
+}
+
+/* 强制所有可能的问题文字可见 */
+[data-theme="dark"] .btn:not(.btn-primary):not(.btn-success):not(.btn-warning):not(.btn-danger):not(.btn-info) {
+    color: var(--text-primary);
+}
+
+/* 浅色模式下强制Hero区域文字可见 */
+[data-theme="light"] .hero-section,
+[data-theme="light"] .hero-section * {
+    color: white !important;
+}
+
+/* 确保所有标签在深色模式下可见 */
+[data-theme="dark"] .badge:not(.bg-primary):not(.bg-success):not(.bg-warning):not(.bg-danger):not(.bg-info) {
+    background-color: var(--bg-tertiary) !important;
+    color: var(--text-primary) !important;
+}
+
+/* 打印样式 */
+@media print {
+    .navbar,
+    .footer,
+    .btn,
+    .modal {
+        display: none !important;
+    }
+    
+    .card {
+        box-shadow: none;
+        border: 1px solid #ddd;
+    }
+    
+    body {
+        background: white !important;
+        color: black !important;
+    }
+}

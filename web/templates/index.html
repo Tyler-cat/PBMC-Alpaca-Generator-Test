@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+
+{% block title %}<span data-i18n="app-title">PBMC医学论文训练数据生成器</span> - <span data-i18n="app-subtitle">智能医学论文处理平台</span>{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section bg-gradient text-white py-5">
+    <div class="container">
+        <div class="row align-items-center min-vh-50">
+            <div class="col-lg-6">
+                <div class="hero-content">
+                    <h1 class="display-4 fw-bold mb-4">
+                        <i class="fas fa-dna text-warning me-3"></i>
+                        <span data-i18n="hero-title">PBMC医学论文训练数据生成器</span>
+                    </h1>
+                    <p class="lead mb-4" data-i18n="hero-description">
+                        专业的医学论文智能处理平台，支持多种文件格式，一键生成高质量训练问题和Alpaca格式数据
+                    </p>
+                    <div class="d-flex flex-column flex-sm-row gap-3">
+                        <a href="{{ url_for('upload_file') }}" class="btn btn-warning btn-lg px-4">
+                            <i class="fas fa-upload me-2"></i><span data-i18n="start-upload">开始上传</span>
+                        </a>
+                        <a href="#features" class="btn btn-outline-light btn-lg px-4">
+                            <i class="fas fa-info-circle me-2"></i><span data-i18n="learn-more">了解更多</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-image text-center">
+                    <i class="fas fa-microscope text-warning" style="font-size: 12rem; opacity: 0.3;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section id="features" class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 text-center mb-5">
+                <h2 class="fw-bold" data-i18n="core-features">核心功能特性</h2>
+                <p class="text-muted" data-i18n="features-subtitle">专为PBMC和免疫细胞研究设计的智能化处理工具</p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <!-- Feature 1 -->
+            <div class="col-md-4">
+                <div class="feature-card h-100 p-4 bg-white rounded-3 shadow-sm">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-file-alt text-primary" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3" data-i18n="feature-1-title">多格式支持</h4>
+                    <p class="text-muted" data-i18n="feature-1-desc">
+                        支持 PDF、DOCX、TXT、RTF、Markdown 等多种文件格式，
+                        智能提取文本内容，无需手动转换
+                    </p>
+                    <ul class="list-unstyled small text-muted">
+                        <li><i class="fas fa-check text-success me-2"></i><span data-i18n="pdf-docs">PDF 文档</span></li>
+                        <li><i class="fas fa-check text-success me-2"></i><span data-i18n="word-docs">Word 文档</span></li>
+                        <li><i class="fas fa-check text-success me-2"></i><span data-i18n="text-files">纯文本文件</span></li>
+                        <li><i class="fas fa-check text-success me-2"></i><span data-i18n="markdown-files">Markdown 文件</span></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Feature 2 -->
+            <div class="col-md-4">
+                <div class="feature-card h-100 p-4 bg-white rounded-3 shadow-sm">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-eye text-success" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3" data-i18n="feature-2-title">在线预览</h4>
+                    <p class="text-muted" data-i18n="feature-2-desc">
+                        上传后即可在线预览文件内容，确认文本提取质量，
+                        支持大文件快速预览和内容验证
+                    </p>
+                    <ul class="list-unstyled small text-muted">
+                        <li><i class="fas fa-check text-success me-2"></i><span data-i18n="realtime-preview">实时内容预览</span></li>
+                        <li><i class="fas fa-check text-success me-2"></i><span data-i18n="quality-validation">提取质量验证</span></li>
+                        <li><i class="fas fa-check text-success me-2"></i><span data-i18n="large-file-support">大文件支持</span></li>
+                        <li><i class="fas fa-check text-success me-2"></i><span data-i18n="batch-preview">多文件批量预览</span></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Feature 3 -->
+            <div class="col-md-4">
+                <div class="feature-card h-100 p-4 bg-white rounded-3 shadow-sm">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-robot text-warning" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3" data-i18n="feature-3-title">智能生成</h4>
+                    <p class="text-muted" data-i18n="feature-3-desc">
+                        基于先进的AI模型，智能生成高质量的PBMC相关问题，
+                        支持中英文输出和自定义参数配置
+                    </p>
+                    <ul class="list-unstyled small text-muted">
+                        <li><i class="fas fa-check text-success me-2"></i><span data-i18n="ai-generation">AI智能生成</span></li>
+                        <li><i class="fas fa-check text-success me-2"></i><span data-i18n="multilang-support">多语言支持</span></li>
+                        <li><i class="fas fa-check text-success me-2"></i><span data-i18n="quality-assessment">质量自动评估</span></li>
+                        <li><i class="fas fa-check text-success me-2"></i><span data-i18n="configurable-params">参数可配置</span></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Feature 4 -->
+            <div class="col-md-4">
+                <div class="feature-card h-100 p-4 bg-white rounded-3 shadow-sm">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-chart-line text-info" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3" data-i18n="feature-4-title">实时进度</h4>
+                    <p class="text-muted" data-i18n="feature-4-desc">
+                        实时显示处理进度，支持多任务并行处理，
+                        详细的状态反馈和错误提示
+                    </p>
+                    <ul class="list-unstyled small text-muted">
+                        <li><i class="fas fa-check text-success me-2"></i><span data-i18n="realtime-tracking">实时进度跟踪</span></li>
+                        <li><i class="fas fa-check text-success me-2"></i><span data-i18n="multi-task-mgmt">多任务管理</span></li>
+                        <li><i class="fas fa-check text-success me-2"></i><span data-i18n="detailed-feedback">详细状态反馈</span></li>
+                        <li><i class="fas fa-check text-success me-2"></i><span data-i18n="error-diagnosis">错误诊断</span></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Feature 5 -->
+            <div class="col-md-4">
+                <div class="feature-card h-100 p-4 bg-white rounded-3 shadow-sm">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-download text-danger" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3" data-i18n="feature-5-title">数据导出</h4>
+                    <p class="text-muted" data-i18n="feature-5-desc">
+                        自动生成Alpaca格式训练数据，支持多种输出格式，
+                        一键下载处理结果和详细报告
+                    </p>
+                    <ul class="list-unstyled small text-muted">
+                        <li><i class="fas fa-check text-success me-2"></i><span data-i18n="alpaca-format">Alpaca格式输出</span></li>
+                        <li><i class="fas fa-check text-success me-2"></i><span data-i18n="multiple-formats">多种文件格式</span></li>
+                        <li><i class="fas fa-check text-success me-2"></i><span data-i18n="batch-download">批量下载</span></li>
+                        <li><i class="fas fa-check text-success me-2"></i><span data-i18n="detailed-reports">详细处理报告</span></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Feature 6 -->
+            <div class="col-md-4">
+                <div class="feature-card h-100 p-4 bg-white rounded-3 shadow-sm">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-shield-alt text-secondary" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3" data-i18n="feature-6-title">安全可靠</h4>
+                    <p class="text-muted" data-i18n="feature-6-desc">
+                        企业级安全保障，本地处理不上传敏感数据，
+                        完整的错误处理和恢复机制
+                    </p>
+                    <ul class="list-unstyled small text-muted">
+                        <li><i class="fas fa-check text-success me-2"></i><span data-i18n="local-processing">本地处理</span></li>
+                        <li><i class="fas fa-check text-success me-2"></i><span data-i18n="data-security">数据安全</span></li>
+                        <li><i class="fas fa-check text-success me-2"></i><span data-i18n="error-recovery">错误恢复</span></li>
+                        <li><i class="fas fa-check text-success me-2"></i><span data-i18n="log-recording">日志记录</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Process Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 text-center mb-5">
+                <h2 class="fw-bold" data-i18n="usage-flow">使用流程</h2>
+                <p class="text-muted" data-i18n="flow-subtitle">简单三步，快速生成高质量训练数据</p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4 text-center">
+                <div class="process-step">
+                    <div class="step-number bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                         style="width: 60px; height: 60px;">
+                        <span class="fw-bold">1</span>
+                    </div>
+                    <h5 class="fw-bold" data-i18n="step-1-title">上传文件</h5>
+                    <p class="text-muted" data-i18n="step-1-desc">
+                        支持拖拽上传，批量选择多个文件，
+                        自动识别格式并提供预览
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-md-4 text-center">
+                <div class="process-step">
+                    <div class="step-number bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                         style="width: 60px; height: 60px;">
+                        <span class="fw-bold">2</span>
+                    </div>
+                    <h5 class="fw-bold" data-i18n="step-2-title">配置参数</h5>
+                    <p class="text-muted" data-i18n="step-2-desc">
+                        选择输出语言，设置问题数量，
+                        配置生成参数，一键开始处理
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-md-4 text-center">
+                <div class="process-step">
+                    <div class="step-number bg-warning text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                         style="width: 60px; height: 60px;">
+                        <span class="fw-bold">3</span>
+                    </div>
+                    <h5 class="fw-bold" data-i18n="step-3-title">下载结果</h5>
+                    <p class="text-muted" data-i18n="step-3-desc">
+                        实时跟踪处理进度，
+                        完成后下载Alpaca训练数据
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center mt-5">
+            <a href="{{ url_for('upload_file') }}" class="btn btn-primary btn-lg px-5">
+                <i class="fas fa-rocket me-2"></i><span data-i18n="start-now">立即开始</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics Section (Optional - can be populated with real data) -->
+<section class="py-5">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-3">
+                <div class="stat-item">
+                    <h3 class="fw-bold text-primary">100+</h3>
+                    <p class="text-muted" data-i18n="stat-formats">支持文件格式</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-item">
+                    <h3 class="fw-bold text-success">10,000+</h3>
+                    <p class="text-muted" data-i18n="stat-papers">处理论文数量</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-item">
+                    <h3 class="fw-bold text-warning">50,000+</h3>
+                    <p class="text-muted" data-i18n="stat-questions">生成问题数量</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-item">
+                    <h3 class="fw-bold text-info">99.9%</h3>
+                    <p class="text-muted" data-i18n="stat-success">处理成功率</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// 页面加载时的动画效果
+document.addEventListener('DOMContentLoaded', function() {
+    // 添加滚动动画
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+    
+    // 观察所有特性卡片
+    document.querySelectorAll('.feature-card').forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        observer.observe(card);
+    });
+});
+</script>
+{% endblock %}
